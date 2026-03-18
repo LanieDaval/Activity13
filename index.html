@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fake API and Images</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; }
+    h1 { margin-bottom: 16px; text-align: center; color: black; }
+    table { border-collapse: collapse; width: 100%; max-width: none; }
+    th, td { border: 1px solid #ccc; padding: 12px; text-align: left; color: white; }
+    th { background: #333; }
+    td { background: #222; }
+    td img { width: 140px; height: 140px; object-fit: cover; }
+    .info-note { margin-top: 18px; font-size: 0.9em; color:#ddd; }
+  </style>
+</head>
+<body>
+  <h1>Fake API and Images</h1>
+  <table>
+    <caption style="caption-side: top; text-align: left; font-weight: bold; margin-bottom: 8px; color: white;">Fake API and Images</caption>
+    <thead>
+      <tr>
+        <th>Picture</th>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Company</th>
+        <th>Address</th>
+        <th>Country</th>
+        <th>Zip</th>
+      </tr>
+    </thead>
+    <tbody id="user-table-body">
+      <tr><td colspan="8">Loading users from API...</td></tr>
+    </tbody>
+  </table>
+
+  <script>
+    const tableBody = document.getElementById('user-table-body');
+    const personalData = {
+      picture: 'LANZPIX.png',
+      id: 11,
+      name: 'LANIE A. DAVAL',
+      email: 'lanzdval@gmail.com',
+      company: 'DepEd-ZSSAT',
+      address: 'Kawit, Pagadian City',
+      country: 'Philippines',
+      zip: '7016'
+    };
+
+    function makeRow(item) {
+      return `
+        <tr>
+          <td><img src="${item.picture}" alt="${item.name}" width="120" height="120"></td>
+          <td>${item.id ?? ''}</td>
+          <td>${item.name ?? ''}</td>
+          <td>${item.email ?? ''}</td>
+          <td>${item.company ?? ''}</td>
+          <td>${item.address ?? ''}</td>
+          <td>${item.country ?? ''}</td>
+          <td>${item.zip ?? ''}</td>
+        </tr>
+      `;
+    }
+
+    function appendPersonalRecord() {
+      tableBody.insertAdjacentHTML('beforeend', makeRow(personalData));
+    }
+
+    fetch('https://fake-json-api.mock.beeceptor.com/users')
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('API response not OK');
+        }
+        return res.json();
+      })
+      .then(data => {
+        tableBody.innerHTML = '';
+        if (Array.isArray(data) && data.length > 0) {
+          data.forEach(user => {
+            tableBody.insertAdjacentHTML('beforeend', makeRow({
+              picture: user.photo || '',
+              id: user.id || '',
+              name: user.name || '',
+              email: user.email || '',
+              company: user.company || '',
+              address: user.address || '',
+              country: user.country || '',
+              zip: user.zip || ''
+            }));
+          });
+        } else {
+          tableBody.innerHTML = '<tr><td colspan="8">No users found in API response.</td></tr>';
+        }
+        appendPersonalRecord();
+      })
+      .catch(error => {
+        console.warn('Could not fetch users:', error);
+        tableBody.innerHTML = '';
+        appendPersonalRecord();
+      });
+  </script>
+</body>
+</html>
